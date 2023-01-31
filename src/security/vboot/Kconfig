@@ -233,6 +233,14 @@ config VBOOT_ENABLE_CBFS_FALLBACK
 	  When this option is enabled cbfs_boot_locate will look for a file in the RO
 	  (COREBOOT) region if it isn't available in the active RW region.
 
+config VBOOT_ARMV8_CE_SHA256_ACCELERATION
+	bool "Use ARMv8 Crypto Extension for sha256 hash calculation"
+	default y if CHROMEOS
+	default n
+	depends on ARCH_ARM64
+	help
+	  Use ARMv8 Crypto Extension to accelerate SHA hash calculation in vboot.
+
 menu "GBB configuration"
 
 config GBB_HWID
