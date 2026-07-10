@@ -7,6 +7,7 @@
 #include <arch/romstage.h>
 #include <device/mmio.h>
 #include <assert.h>
+#include <cpu/x86/smm.h>
 #include <device/pci.h>
 #include <device/pci_def.h>
 #include <device/pci_ids.h>
@@ -17,6 +18,7 @@
 #include <fast_spi_def.h>
 #include <intelblocks/fast_spi.h>
 #include <intelblocks/gpmr.h>
+#include <inttypes.h>
 #include <lib.h>
 #include <soc/pci_devs.h>
 #include <spi_flash.h>
@@ -39,7 +41,14 @@ void *fast_spi_get_bar(void)
 	 * Bits 31-12 are the base address as per EDS for SPI,
 	 * Don't care about 0-11 bit
 	 */
-	return (void *)(bar & ~PCI_BASE_ADDRESS_MEM_ATTR_MASK);
+	bar &= ~PCI_BASE_ADDRESS_MEM_ATTR_MASK;
+
+	if (ENV_SMM && smm_points_to_smram((void *)bar, 4 * KiB)) {
+		printk(BIOS_EMERG, "FAST_SPI: BAR0 0x%" PRIxPTR " overlaps SMRAM!\n", bar);
+		die("SMM BAR exploitation attempt detected.");
+	}
+
+	return (void *)bar;
 }
 
 /*
