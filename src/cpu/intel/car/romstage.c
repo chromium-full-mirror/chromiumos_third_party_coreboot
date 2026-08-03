@@ -2,6 +2,7 @@
 
 #include <adainit.h>
 #include <arch/romstage.h>
+#include <bootmode.h>
 #include <console/console.h>
 #include <cpu/x86/smm.h>
 #include <arch/symbols.h>
@@ -76,6 +77,8 @@ asmlinkage void car_stage_entry(void)
 
 	/* Assumes the hardware was set up during the bootblock */
 	console_init();
+
+	prevent_unsupported_s3_resume();
 
 	romstage_main();
 }
