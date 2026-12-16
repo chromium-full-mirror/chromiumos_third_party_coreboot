@@ -1,3 +1,10 @@
+# 16922.0.0-a362bf0e8a54
+
+- CL:*10028735 refactor(mediatek): remove emi_protection_init()
+- CL:*9495635 refactor(mediatek): export emi_set_nsr_permission() symbol
+- CL:*9492297 fix(mediatek): smpu: validate memory range in MPU control SMC
+- CL:*8611496 feat(mt8196): permit NSR access
+
 # 16378.0.0
 
 1. Included patches:
