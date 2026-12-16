@@ -513,16 +513,6 @@ void disable_slow_battery_charging(void)
 }
 
 /*
- * Instruct ADSP to skip type-c port resets
- */
-static void adsp_skip_port_reset(void)
-{
-	uint8_t flags = (uint8_t)spmi_read8(PMIC_PD_NEGOTIATION_FLAG);
-	spmi_write8(PMIC_PD_NEGOTIATION_FLAG, flags | SKIP_PORT_RESET);
-	printk(BIOS_INFO, "Configured ADSP to avoid port resets\n");
-}
-
-/*
  * Configure battery charge limits in SDAM for ADSP charging applet.
  * Queries current charge limit thresholds from the EC via host command.
  */
@@ -560,7 +550,6 @@ static void configure_charge_limit_sdam(void)
  */
 void enable_fast_battery_charging(void)
 {
-	adsp_skip_port_reset();
 	configure_charge_limit_sdam();
 
 	/* Load ADSP firmware first */
