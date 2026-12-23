@@ -86,6 +86,7 @@ void chromeec_finalize_and_poweroff(bool skip_heartbeat);
 bool platform_get_battery_soc_information(uint32_t *batt_pct);
 void enable_fast_battery_charging(void);
 void init_sdam_config(void);
+bool is_pd_sync_sdam_data_valid(void);
 void configure_avoid_pd_reset(void);
 void clear_pending_ec_events(void);
 bool is_fast_charge_ready(void);

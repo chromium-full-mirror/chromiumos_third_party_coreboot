@@ -87,6 +87,13 @@
 #define SDAM15_TARGET_SOC_ADDR		0x7E75
 #define SDAM15_DELTA_SOC_ADDR		0x7E76
 
+/*
+ * SDAM15_MEM_038 to SDAM15_MEM_041 (SPMI addresses 0x7E66 - 0x7E69)
+ * store the negotiated USB-C PD contract from miniPD / ADSP.
+ */
+#define SDAM15_PD_DATA_BASE_ADDR	0x7E66
+#define SDAM15_PD_DATA_SIZE		4
+
 /* Minimum safe SoC (%) for off-mode/low-battery charge limiting; must be well above the
  * EC critical battery threshold (~5%) so the device can always boot to OS.
  */
@@ -541,6 +548,27 @@ static void configure_charge_limit_sdam(void)
 	spmi_write8(SDAM15_TARGET_SOC_ADDR, upper);
 	spmi_write8(SDAM15_DELTA_SOC_ADDR, upper - lower);
 	spmi_write8(SDAM15_CHG_LIMIT_ENABLE_ADDR, CHG_LIMIT_ENABLE);
+}
+
+/*
+ * Check if valid (non-zero) PD contract data is present in SDAM (0x7E66 - 0x7E69).
+ */
+bool is_pd_sync_sdam_data_valid(void)
+{
+	bool has_nonzero = false;
+
+	for (size_t i = 0; i < SDAM15_PD_DATA_SIZE; i++) {
+		int val = spmi_read8_safe(SDAM15_PD_DATA_BASE_ADDR + i);
+		if (val < 0) {
+			printk(BIOS_ERR, "Failed to read SDAM register 0x%x\n",
+			       (unsigned int)(SDAM15_PD_DATA_BASE_ADDR + i));
+			return false;
+		}
+		if (val != 0)
+			has_nonzero = true;
+	}
+
+	return has_nonzero;
 }
 
 /*
