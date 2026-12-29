@@ -22,7 +22,11 @@ with
 is
 
    Default_Base_Address : constant Word64 :=
-      Calc_Base_Address (MMConf_Base, Dev);
+      Calc_Base_Address
+        (Base_Addr => (if MMConf_Base /= 0
+                       then MMConf_Base
+                       else Config.Default_MMConf_Base),
+         Dev => Dev);
 
    type Index16 is new Index range 0 .. Index'Last / 2;
    type Index32 is new Index range 0 .. Index'Last / 4;
